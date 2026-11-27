@@ -5,8 +5,8 @@
 <key>CFBundleName</key><string>快捷键听写</string>
 <key>CFBundleExecutable</key><string>ShortcutDictation</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>5</string>
-<key>CFBundleShortVersionString</key><string>0.5</string>
+<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleShortVersionString</key><string>0.6</string>
 <key>LSUIElement</key><true/>
 <key>NSMicrophoneUsageDescription</key><string>按下听写快捷键时录制声音，在本机转成文字。</string>
 </dict></plist>

@@ -19,7 +19,7 @@ final class DictationApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var learning: EditLearning?
     let preview = DraftPreview()
     let mic = Microphone()
-    var shortcut: RightControlShortcut?
+    var shortcut: RightOptionShortcut?
     var escape: EventHotKeyRef?
     var session: LiveSession?
     var target: Focus?
@@ -40,7 +40,7 @@ final class DictationApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(withTitle:"退出听写", action:#selector(NSApplication.terminate(_:)), keyEquivalent:"q")
         item.menu = menu
         menuWillOpen(menu)
-        status("听写","右 Ctrl 实时听写 · 再按写入 · Esc 取消")
+        status("听写","右 Option 实时听写 · 再按写入 · Esc 取消")
         var type = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         let installed = InstallEventHandler(GetApplicationEventTarget(), { _,event,context in
             guard let context, let event else { return OSStatus(eventNotHandledErr) }
@@ -52,7 +52,7 @@ final class DictationApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
             app.cancel()
             return noErr
         },1,&type,Unmanaged.passUnretained(self).toOpaque(),nil)
-        shortcut = RightControlShortcut { [weak self] in self?.toggle() }
+        shortcut = RightOptionShortcut { [weak self] in self?.toggle() }
         if installed != noErr { status("听写","Esc 取消不可用，请重新打开听写") }
         worker.async { try? self.decoder.prepare() }
         proofreader.prepare()
@@ -130,7 +130,7 @@ final class DictationApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .retry:
             guard AXIsProcessTrusted() else { beginDictation(); return }
             if insert(lastText, into:Focus.current()) { finished() }
-            else { status("待写入","点进输入框，再按 右 Ctrl 重试") }
+            else { status("待写入","点进输入框，再按 右 Option 重试") }
         case .idle:
             beginDictation()
         }
@@ -147,7 +147,7 @@ final class DictationApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
             phase = .permission
             AVCaptureDevice.requestAccess(for: .audio) { granted in DispatchQueue.main.async {
                 self.phase = .idle
-                self.status(granted ? "听写" : "麦克风未授权",granted ? "回到输入框按 右 Ctrl" : "请在系统设置中允许使用麦克风")
+                self.status(granted ? "听写" : "麦克风未授权",granted ? "回到输入框按 右 Option" : "请在系统设置中允许使用麦克风")
             }}
         default: status("麦克风未授权","请在系统设置中允许使用麦克风")
         }
@@ -157,7 +157,7 @@ final class DictationApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !IsSecureEventInputEnabled() else { status("听写","请离开安全输入区域"); return }
         let previewOnly = !AXIsProcessTrusted()
         let focus = Focus.current()
-        guard previewOnly || focus != nil else { status("请选择输入框","点进输入框，再按 右 Ctrl"); return }
+        guard previewOnly || focus != nil else { status("请选择输入框","点进输入框，再按 右 Option"); return }
         guard let host = NSWorkspace.shared.frontmostApplication else { return }
         let anchor = focus?.anchor ?? CGEvent(source:nil)?.location ?? .zero
         target = focus
@@ -185,7 +185,7 @@ final class DictationApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         do {
             try mic.start { samples in DispatchQueue.main.async { live.append(samples) } }
             preview.show("",at:anchor)
-            status("● 听写中",previewOnly ? "实时预览 · 自动写入待授权" : "右 Ctrl 写入 · Esc 取消")
+            status("● 听写中",previewOnly ? "实时预览 · 自动写入待授权" : "右 Option 写入 · Esc 取消")
         } catch { complete(.failure(error)) }
     }
 
@@ -217,7 +217,7 @@ final class DictationApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if self.insert(final, into:original) { self.finished() }
                 else {
                     self.phase = .retry
-                    self.status("待写入", AXIsProcessTrusted() ? "重新点进输入框，按 右 Ctrl 写入草稿" : "草稿已保留 · 授权后按 右 Ctrl 写入")
+                    self.status("待写入", AXIsProcessTrusted() ? "重新点进输入框，按 右 Option 写入草稿" : "草稿已保留 · 授权后按 右 Option 写入")
                 }
             }
         case .failure(let error):
@@ -244,7 +244,7 @@ final class DictationApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func finished() {
         phase = .idle
-        status("听写","右 Ctrl 开始实时听写")
+        status("听写","右 Option 开始实时听写")
     }
 
     func cleanup() {
